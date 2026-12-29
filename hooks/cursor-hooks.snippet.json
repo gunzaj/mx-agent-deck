@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "$HOME/.agent-deck/hooks/grok-build-hook.sh sessionStart",
+        "timeout": 5
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "$HOME/.agent-deck/hooks/grok-build-hook.sh beforeSubmitPrompt",
+        "timeout": 5
+      }
+    ],
+    "stop": [
+      {
+        "command": "$HOME/.agent-deck/hooks/grok-build-hook.sh stop",
+        "timeout": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "$HOME/.agent-deck/hooks/grok-build-hook.sh sessionEnd",
+        "timeout": 5
+      }
+    ]
+  }
+}

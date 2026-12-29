@@ -1,0 +1,13 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+*.lplug4
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/

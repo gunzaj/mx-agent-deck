@@ -1,0 +1,21 @@
+type: plugin4
+
+name: AgentDeck
+displayName: Agent Deck
+description: Live visual status and one-tap controls for Claude Code and Grok Build on Logitech MX Creative Console.
+
+pluginFileName: AgentDeckPlugin.dll
+version: 1.0.0
+author: Gunther Zajic
+copyright: Copyright © 2026 Gunther Zajic. All rights reserved.
+
+pluginFolderMac: bin
+pluginFolderWin: bin
+
+supportedDevices:
+  - LoupedeckCtFamily
+
+minimumLoupedeckVersion: 6.0
+
+license: MIT
+licenseUrl: https://opensource.org/licenses/MIT
