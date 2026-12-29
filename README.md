@@ -1,65 +1,98 @@
-# MX Agent Deck
+# MX Agent Deck — Live Desk & Coding-Agent Tiles for Logitech MX Creative Console
 
-A plugin for the Logitech MX Creative Console that shows what Claude Code and Grok Build are doing on the LCD keys, with one-tap buttons to approve, stop, verify, dictate and start a new session.
+Twelve stateful LCD tiles for the **Logitech MX Creative Console** on macOS: live call lifecycle & mic status, Dayline break/focus status, Do Not Disturb toggle, plus full control and live visual feedback for **Claude Code** and **Grok Build**.
 
-<!-- Add a quick phone photo or GIF here -->
+Built on the official C# **Logi Actions SDK** (.NET 10) with an embedded local HTTP listener (`127.0.0.1:17325`), fail-open shell hooks, and automatic sync with [dygma-agent-glow](https://github.com/gunzaj/dygma-agent-glow).
 
-## Why I built it
+---
 
-I run coding agents while doing other things, and I kept switching windows just to see if one of them was waiting for me. I wanted that on the console next to my keyboard, and I wanted to keep my normal shortcuts on page 1.
+## What It Does (All 12 LCD Tiles)
 
-## The 9 LCD keys
+Every tile shows up individually in **Logi Options+ → Plugins → Agent Deck** so you can place them on any page.
 
-Each action shows up as its own tile in Logi Options+ under **Plugins → Agent Deck**, so you can put them wherever you like.
+### Desk & Calls (3 tiles)
 
-| Row | Key | What the key shows | On press |
+| Tile | Live LCD Visual | On Press |
+| --- | --- | --- |
+| **Smart Meeting** | Idle: `NEXT 14:00` or `NO CALLS`. Starting soon (≤5m): pulsing amber `JOIN · 3m` + title. In call: emerald `MIC LIVE` or magenta `MUTED` with remaining time badge (turns amber/red at ≤2m left). | Before call: opens the Meet/Zoom/Teams link and starts Notion's `/meet` recorder. During call: **always toggles mic mute** (never auto-hangs up). |
+| **Dayline** | Dim `IDLE` or `BREAK in 24m`; pulsing teal `BREAK DUE NOW`; green `ON BREAK`; indigo `FOCUS 18m`. Reads `Dayline/state.json` directly. | Brings **Dayline** to the foreground. |
+| **Focus / DND** | Dark `FOCUS OFF` vs. clearly lit violet `FOCUS ON` (`DND ACTIVE`) so you never forget DND is still on. | Runs your `Toggle Focus` Apple Shortcut and pauses active Spotify/Music playback when turning Focus on (without launching Music.app). |
+
+### Coding Agents (9 tiles)
+
+| Group | Tile | Live LCD Visual | On Press |
 | --- | --- | --- | --- |
-| 1 | **Claude Status** | Green `IDLE`, blue `WORKING`, amber `APPROVE?` + tool name, teal `DONE`, red `ERROR` | Focuses your Claude Code window |
-| 1 | **Grok Build Status** | Green `IDLE`, blue `WORKING`, teal `DONE`, red `ERROR` | Focuses Grok Build (falls back to Cursor) |
-| 1 | **Agent Attention** | Dark `ALL CLEAR`, amber `1 WAITING`, teal `1 DONE`, red `1 ERROR` | Jumps to the next agent that needs you |
-| 2 | **Approve Prompt** | Dim when idle; bright green `ALLOW` + tool name when waiting | Approves the waiting Claude Code permission prompt |
-| 2 | **Stop / Deny** | Dim when idle; bright red `DENY` or `STOP` | Denies a pending prompt, or sends `Esc` to interrupt |
-| 2 | **Run Verify** | Teal `VERIFY` | Focuses the active agent and sends `/verify` |
-| 3 | **Auto-Approve** | `AUTO OFF` or amber `AUTO ON` | Toggles auto-approval for Claude Code permission prompts |
-| 3 | **Dictate Prompt** | Blue `DICTATE` | Focuses the active agent and triggers your Fluid Voice hotkey |
-| 3 | **New Session** | Green `NEW` | Starts a clean session in the active agent |
+| **Status** | **Claude Status** | Green `IDLE`, Blue `WORKING`, Amber `APPROVE?` + tool name, Teal `DONE`, Red `ERROR` | Focuses your Claude Code window |
+| **Status** | **Grok Build Status** | Green `IDLE`, Blue `WORKING`, Teal `DONE`, Red `ERROR` | Focuses Grok Build (falls back to Cursor) |
+| **Status** | **Agent Attention** | Dark `ALL CLEAR`, Amber `1 WAITING`, Teal `1 DONE`, Red `1 ERROR` | Cycles focus to the next agent needing you |
+| **Controls** | **Approve Prompt** | Dim when idle; bright Green `ALLOW` + tool name (`Bash`, `Edit`, etc.) when waiting | Approves the waiting Claude Code permission prompt physically |
+| **Controls** | **Stop / Deny** | Dim when idle; bright Red `DENY` (waiting) or `STOP` (working) | Denies a pending permission prompt, or sends `Esc` to interrupt |
+| **Controls** | **Run Verify** | Teal `VERIFY` (`/verify`) | Focuses the active agent and sends `/verify` + Return |
+| **Flow** | **Auto-Approve** | Dark `AUTO OFF` vs. Amber `AUTO ON` | Toggles hands-free auto-approval for Claude Code permission hooks |
+| **Flow** | **Dictate Prompt** | Blue `DICTATE` (`FLUID VOICE`) | Focuses the active agent and triggers your Fluid Voice hotkey |
+| **Flow** | **New Session** | Green `NEW` (`/clear` or `NEW CHAT`) | Starts a clean session in the active agent |
 
-## Page 1 for your shortcuts, page 2 for Agent Deck
+---
 
-1. In **Logi Options+**, select your MX Creative Keypad and keep your **Global** profile.
-2. **Page 1:** keep your everyday shortcuts. If you like, put **Agent Attention** in one slot. It stays dark until an agent needs you, even while you're on page 1.
-3. **Page 2:** add a page and drag the 9 Agent Deck tiles onto the 3×3 grid.
-4. Flip between pages with the `<` / `>` buttons on the keypad.
+## Suggested 2-Page Layout
 
-## What you need (macOS)
+Keep your everyday desk tiles on **Page 1** and your coding agents on **Page 2**:
 
-- **Logi Options+**
+- **Page 1 (Global / Desk & Calls):** Put **Smart Meeting**, **Dayline**, **Focus / DND**, and **Agent Attention** alongside your favorite global shortcuts (End Call, window snaps, Slack/Notion). Even on Page 1, **Agent Attention** stays dark until Claude Code or Grok Build needs you.
+- **Page 2 (Coding Agents):** Drag the 9 coding-agent tiles (**Status**, **Controls**, **Flow**) onto the 3×3 grid.
+
+Use the physical `<` / `>` buttons on the Keypad to switch pages anytime.
+
+---
+
+## Why I Built It
+
+Static macro keys are fine, but the whole point of having tiny LCD screens on the MX Creative Console is seeing live state at a glance — whether my mic is muted on a call, whether a meeting starts in 3 minutes, whether Focus is still on, or whether an AI coding agent is blocked waiting for approval.
+
+---
+
+## How to Run It (macOS)
+
+### Prerequisites
+- **Logi Options+** installed (provides `/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/PluginApi.dll`)
 - **.NET 10 SDK**: `brew install --cask dotnet-sdk`
-  - If your Logi Plugin Service is older than 6.4 (it runs .NET 8), change `<TargetFramework>net10.0</TargetFramework>` to `net8.0` in `src/AgentDeckPlugin/AgentDeckPlugin.csproj`.
+  - *Note:* If your Logi Plugin Service is older than 6.4 (.NET 8), change `<TargetFramework>net10.0</TargetFramework>` to `net8.0` in `src/AgentDeckPlugin/AgentDeckPlugin.csproj`.
 - **jq**: `brew install jq`
 
-## Install
-
+### Install & Build
 ```bash
-git clone https://github.com/gunzaj/mx-agent-deck.git
-cd mx-agent-deck
+git clone https://github.com/gunzaj/mx-agent-deck.git ~/mx-agent-deck
+cd ~/mx-agent-deck
 ./install-mac.sh
 ```
 
-The installer checks for Logi Options+, .NET and jq, copies the hook scripts to `~/.agent-deck/hooks/`, creates `~/.agent-deck/config.json` if you don't have one, builds the plugin and links it into Logi Plugin Service.
+`install-mac.sh` verifies your tools, installs the agent hooks to `~/.agent-deck/hooks/`, creates `~/.agent-deck/config.json` (without overwriting an existing one), compiles the C# plugin, links it into Logi Plugin Service, and reloads it.
 
-> **Accessibility permission:** Run Verify, Stop / Deny, Dictate Prompt and New Session send keystrokes. Allow **Logi Plugin Service** in **System Settings → Privacy & Security → Accessibility**.
+### Quick macOS Setup for the 3 Desk Tiles
+1. **Focus / DND (20-second Apple Shortcut):**
+   - Open the **Shortcuts** app on your Mac → click **+** to create a new shortcut.
+   - Name it **`Toggle Focus`** (exact name).
+   - Add one action: **Set Focus** → change *Turn* to **Toggle** → **Do Not Disturb**.
+   - Done! Pressing **Focus / DND** on the MX Console runs `shortcuts run "Toggle Focus"` directly.
+2. **Smart Meeting calendar access:**
+   - Queries macOS Calendar via EventKit without opening Calendar.app. Allow **Calendars** permission if macOS prompts for Logi Plugin Service — or paste a private Google Calendar iCal link into `calendarIcsUrl` in `~/.agent-deck/config.json`.
+3. **Accessibility permission:**
+   - Allow **Logi Plugin Service** in **System Settings → Privacy & Security → Accessibility** so Notion `/meet`, Verify, Stop, Dictate, and New Session keystrokes work.
+4. **Automatic sync with `dygma-agent-glow`:**
+   - If [dygma-agent-glow](https://github.com/gunzaj/dygma-agent-glow) is running on `http://127.0.0.1:17326`, **Smart Meeting** automatically reads its live `call_muted` state and posts mute toggles back to `/api/signal` so your keyboard underglow and MX Console stay in lockstep.
 
-## Connect Claude Code and Grok Build
+---
 
-The installer doesn't overwrite your existing hook files, so merge the two snippets yourself:
+## Connect Claude Code & Grok Build Hooks
 
-1. **Claude Code (`~/.claude/settings.json`):** merge the `hooks` block from `hooks/claude-settings.snippet.json`.
-   - With **PermissionRequest**, the Approve Prompt and Stop / Deny keys answer the prompt directly. If you don't press within 120 seconds, Claude Code shows its normal prompt.
-2. **Grok Build (`~/.cursor/hooks.json`):** merge the entries from `hooks/cursor-hooks.snippet.json`.
-   - It uses `sessionStart`, `beforeSubmitPrompt`, `stop` and `sessionEnd`, and skips `preToolUse` on purpose.
+The installer does **not** overwrite your existing hook configs. Merge these two snippets:
 
-The plugin listens on `127.0.0.1:17325`.
+1. **Claude Code (`~/.claude/settings.json`):** merge `hooks/claude-settings.snippet.json`.
+   - `claude-hook.sh` automatically ignores runs where `CURSOR_VERSION` is set so Grok Build's third-party hook import never double-fires as Claude.
+2. **Grok Build (`~/.cursor/hooks.json`):** merge `hooks/cursor-hooks.snippet.json`.
+   - Intentionally skips `preToolUse` to avoid the idle extension-host hook denial issue.
+
+---
 
 ## Configuration (`~/.agent-deck/config.json`)
 
@@ -75,48 +108,38 @@ The plugin listens on `127.0.0.1:17325`.
   "grokBuildNewSessionKey": "l",
   "grokBuildNewSessionModifiers": ["command"],
   "dictateShortcutKeyCode": 49,
-  "dictateShortcutModifiers": ["option"]
+  "dictateShortcutModifiers": ["option"],
+  "dygmaGlowUrl": "http://127.0.0.1:17326",
+  "meetingLeadMinutes": 5,
+  "startNotionRecorder": true,
+  "calendarIcsUrl": "",
+  "daylineStatePath": "~/Library/Application Support/Dayline/state.json",
+  "focusShortcutName": "Toggle Focus",
+  "pauseMediaOnFocus": true
 }
 ```
 
-- **`claudeApp`**: which app to focus for Claude Code, for example `"Terminal"`, `"iTerm2"`, `"Ghostty"` or `"Visual Studio Code"`.
-- **`dictateShortcutKeyCode` / `dictateShortcutModifiers`**: your Fluid Voice hotkey (default is Option + Space).
-- After editing, reload the plugin with `open loupedeck:plugin/AgentDeck/reload`.
+After editing `config.json`, reload the plugin with:
+```bash
+open loupedeck:plugin/AgentDeck/reload
+```
 
-## Quick test
+---
+
+## Instant Smoke Test
 
 ```bash
+# Check plugin server status
 curl -s http://127.0.0.1:17325/api/status | jq .
-```
 
-Claude Status should turn blue:
-
-```bash
+# Light up Claude Status (Blue = WORKING)
 curl -s -X POST http://127.0.0.1:17325/api/event \
   -H "Content-Type: application/json" \
-  -d '{"agent":"claude","event":"UserPromptSubmit","state":"working","project":"my-project"}'
+  -d '{"agent":"claude","event":"UserPromptSubmit","state":"working","project":"trezor-suite"}'
 ```
 
-Approve Prompt should light up until you press it:
-
-```bash
-curl -s -X POST http://127.0.0.1:17325/api/permission-request \
-  -H "Content-Type: application/json" \
-  -d '{"agent":"claude","tool":"Bash","summary":"npm test","project":"my-project"}'
-```
-
-Back to idle:
-
-```bash
-curl -s -X POST http://127.0.0.1:17325/api/event \
-  -H "Content-Type: application/json" \
-  -d '{"agent":"claude","event":"SessionStart","state":"idle","project":"my-project"}'
-```
+---
 
 ## Status
 
-Weekend experiment. Built with the Logi Actions SDK and checked against a local test server. If something doesn't work on your setup, open an issue.
-
-## License
-
-MIT
+**Active** — daily-driver plugin for macOS + Logitech MX Creative Console.

@@ -70,12 +70,19 @@ if [ ! -f "$CONFIG_FILE" ]; then
   "grokBuildNewSessionKey": "l",
   "grokBuildNewSessionModifiers": ["command"],
   "dictateShortcutKeyCode": 49,
-  "dictateShortcutModifiers": ["option"]
+  "dictateShortcutModifiers": ["option"],
+  "dygmaGlowUrl": "http://127.0.0.1:17326",
+  "meetingLeadMinutes": 5,
+  "startNotionRecorder": true,
+  "calendarIcsUrl": "",
+  "daylineStatePath": "~/Library/Application Support/Dayline/state.json",
+  "focusShortcutName": "Toggle Focus",
+  "pauseMediaOnFocus": true
 }
 EOF
   echo "[ok] Created default config at $CONFIG_FILE"
 else
-  echo "[ok] Keeping existing config at $CONFIG_FILE"
+  echo "[ok] Keeping existing config at $CONFIG_FILE (new defaults apply automatically)"
 fi
 
 # 6. Build the C# plugin (PostBuild automatically copies package/ and links to LogiPluginService)
@@ -96,11 +103,11 @@ echo "=== Done! Next steps ==="
 echo "1. If Agent Deck does not appear in Logi Options+ immediately, restart Logi Options+ / Logi Plugin Service."
 echo "2. Grant Accessibility permission to Logi Plugin Service in:"
 echo "   System Settings -> Privacy & Security -> Accessibility"
-echo "   (Needed for Send Esc / Verify / Dictate / New Session keystrokes.)"
-echo "3. Merge the hook snippets into your agent configs (we did NOT touch your existing files):"
+echo "   (Needed for Verify / Stop / Dictate / New Session / Notion /meet keystrokes.)"
+echo "3. For Smart Meeting calendar countdowns, allow Calendar access for Logi Plugin Service (or set calendarIcsUrl in ~/.agent-deck/config.json)."
+echo "4. For Focus / DND, create a 1-action Apple Shortcut named 'Toggle Focus' (Set Focus -> Toggle Do Not Disturb)."
+echo "5. Merge the hook snippets into your agent configs (we did NOT touch your existing files):"
 echo "   - Claude Code:  merge $SCRIPT_DIR/hooks/claude-settings.snippet.json -> ~/.claude/settings.json"
 echo "   - Grok Build:   merge $SCRIPT_DIR/hooks/cursor-hooks.snippet.json    -> ~/.cursor/hooks.json"
-echo "4. Edit ~/.agent-deck/config.json if you run Claude Code in iTerm2, Ghostty, Claude, or VS Code,"
-echo "   or to match your Fluid Voice hotkey."
-echo "5. Smoke test right away:"
+echo "6. Smoke test right away:"
 echo "   curl -s http://127.0.0.1:17325/api/status | jq ."

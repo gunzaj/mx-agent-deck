@@ -5,25 +5,37 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
     public static class KeyTileRenderer
     {
         // High-contrast palette tuned for MX Creative Console LCD keys
-        public static readonly BitmapColor BgDark      = new BitmapColor(18,  20,  28);
-        public static readonly BitmapColor BgIdle      = new BitmapColor(16,  52,  34);
-        public static readonly BitmapColor BgWorking   = new BitmapColor(18,  46,  92);
-        public static readonly BitmapColor BgWaiting   = new BitmapColor(168, 96,  10);
-        public static readonly BitmapColor BgDone      = new BitmapColor(14,  88,  92);
-        public static readonly BitmapColor BgError     = new BitmapColor(138, 24,  32);
-        public static readonly BitmapColor BgAllow     = new BitmapColor(20,  118, 54);
-        public static readonly BitmapColor BgDeny      = new BitmapColor(164, 28,  36);
-        public static readonly BitmapColor BgAction    = new BitmapColor(32,  38,  54);
-        public static readonly BitmapColor BgAutoOn    = new BitmapColor(148, 86,  12);
+        public static readonly BitmapColor BgDark            = new BitmapColor(18,  20,  28);
+        public static readonly BitmapColor BgIdle            = new BitmapColor(16,  52,  34);
+        public static readonly BitmapColor BgWorking         = new BitmapColor(18,  46,  92);
+        public static readonly BitmapColor BgWaiting         = new BitmapColor(168, 96,  10);
+        public static readonly BitmapColor BgWaitingPulse    = new BitmapColor(204, 118, 16);
+        public static readonly BitmapColor BgDone            = new BitmapColor(14,  88,  92);
+        public static readonly BitmapColor BgError           = new BitmapColor(138, 24,  32);
+        public static readonly BitmapColor BgAllow           = new BitmapColor(20,  118, 54);
+        public static readonly BitmapColor BgDeny            = new BitmapColor(164, 28,  36);
+        public static readonly BitmapColor BgAction          = new BitmapColor(32,  38,  54);
+        public static readonly BitmapColor BgAutoOn          = new BitmapColor(148, 86,  12);
 
-        public static readonly BitmapColor AccentMuted   = new BitmapColor(64,  70,  86);
-        public static readonly BitmapColor AccentGreen   = new BitmapColor(52,  211, 153);
-        public static readonly BitmapColor AccentBlue    = new BitmapColor(96,  165, 250);
-        public static readonly BitmapColor AccentAmber   = new BitmapColor(251, 191, 36);
-        public static readonly BitmapColor AccentTeal    = new BitmapColor(45,  212, 191);
-        public static readonly BitmapColor AccentRed     = new BitmapColor(248, 113, 113);
-        public static readonly BitmapColor TextSoft      = new BitmapColor(205, 214, 230);
-        public static readonly BitmapColor TextDim       = new BitmapColor(125, 134, 152);
+        // Desk & Calls tiles
+        public static readonly BitmapColor BgCallMuted       = new BitmapColor(146, 22,  88);
+        public static readonly BitmapColor BgCallLive        = new BitmapColor(16,  78,  58);
+        public static readonly BitmapColor BgDaylineDue      = new BitmapColor(14,  108, 106);
+        public static readonly BitmapColor BgDaylineDuePulse = new BitmapColor(20,  138, 132);
+        public static readonly BitmapColor BgDaylineFocus    = new BitmapColor(46,  52,  134);
+        public static readonly BitmapColor BgFocusOn         = new BitmapColor(84,  42,  156);
+
+        public static readonly BitmapColor AccentMuted       = new BitmapColor(64,  70,  86);
+        public static readonly BitmapColor AccentGreen       = new BitmapColor(52,  211, 153);
+        public static readonly BitmapColor AccentBlue        = new BitmapColor(96,  165, 250);
+        public static readonly BitmapColor AccentAmber       = new BitmapColor(251, 191, 36);
+        public static readonly BitmapColor AccentTeal        = new BitmapColor(45,  212, 191);
+        public static readonly BitmapColor AccentRed         = new BitmapColor(248, 113, 113);
+        public static readonly BitmapColor AccentMagenta     = new BitmapColor(244, 114, 182);
+        public static readonly BitmapColor AccentIndigo      = new BitmapColor(129, 140, 248);
+        public static readonly BitmapColor AccentViolet      = new BitmapColor(167, 139, 250);
+        public static readonly BitmapColor TextSoft          = new BitmapColor(205, 214, 230);
+        public static readonly BitmapColor TextDim           = new BitmapColor(125, 134, 152);
 
         public static Int32 TilePixels(PluginImageSize imageSize)
         {

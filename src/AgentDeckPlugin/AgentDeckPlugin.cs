@@ -15,6 +15,8 @@ namespace Loupedeck.AgentDeckPlugin
 
         public static AgentStateStore Store { get; } = new AgentStateStore();
 
+        public static DeskStatusMonitor DeskMonitor { get; private set; }
+
         private LocalHookServer _server;
 
         public AgentDeckPlugin()
@@ -27,6 +29,16 @@ namespace Loupedeck.AgentDeckPlugin
         {
             Config = AgentDeckConfig.LoadOrCreateDefault();
             Store.Configure(Config);
+
+            try
+            {
+                DeskMonitor = new DeskStatusMonitor(Config);
+                DeskMonitor.Start();
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Error(ex, "AgentDeckPlugin failed to start DeskStatusMonitor");
+            }
 
             try
             {
@@ -44,6 +56,10 @@ namespace Loupedeck.AgentDeckPlugin
         {
             try
             {
+                DeskMonitor?.Stop();
+                DeskMonitor?.Dispose();
+                DeskMonitor = null;
+
                 Store?.CancelAllPendingPermissions("Plugin unloading");
                 this._server?.Stop();
                 this._server?.Dispose();

@@ -42,6 +42,28 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
         [JsonPropertyName("dictateShortcutModifiers")]
         public String[] DictateShortcutModifiers { get; set; } = new[] { "option" };
 
+        // Desk & Calls tiles (Smart Meeting, Dayline, Focus/DND)
+        [JsonPropertyName("dygmaGlowUrl")]
+        public String DygmaGlowUrl { get; set; } = "http://127.0.0.1:17326";
+
+        [JsonPropertyName("meetingLeadMinutes")]
+        public Int32 MeetingLeadMinutes { get; set; } = 5;
+
+        [JsonPropertyName("startNotionRecorder")]
+        public Boolean StartNotionRecorder { get; set; } = true;
+
+        [JsonPropertyName("calendarIcsUrl")]
+        public String CalendarIcsUrl { get; set; } = "";
+
+        [JsonPropertyName("daylineStatePath")]
+        public String DaylineStatePath { get; set; } = "~/Library/Application Support/Dayline/state.json";
+
+        [JsonPropertyName("focusShortcutName")]
+        public String FocusShortcutName { get; set; } = "Toggle Focus";
+
+        [JsonPropertyName("pauseMediaOnFocus")]
+        public Boolean PauseMediaOnFocus { get; set; } = true;
+
         public static String ConfigDirectory =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".agent-deck");
 
@@ -61,6 +83,14 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
                             loaded.Port = 17325;
                         if (loaded.PermissionTimeoutSeconds < 5)
                             loaded.PermissionTimeoutSeconds = 120;
+                        if (loaded.MeetingLeadMinutes < 1 || loaded.MeetingLeadMinutes > 30)
+                            loaded.MeetingLeadMinutes = 5;
+                        if (String.IsNullOrWhiteSpace(loaded.DygmaGlowUrl))
+                            loaded.DygmaGlowUrl = "http://127.0.0.1:17326";
+                        if (String.IsNullOrWhiteSpace(loaded.DaylineStatePath))
+                            loaded.DaylineStatePath = "~/Library/Application Support/Dayline/state.json";
+                        if (String.IsNullOrWhiteSpace(loaded.FocusShortcutName))
+                            loaded.FocusShortcutName = "Toggle Focus";
                         return loaded;
                     }
                 }
