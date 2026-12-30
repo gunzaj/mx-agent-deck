@@ -8,6 +8,7 @@ PLUGINS_DIR="$HOME/Library/Application Support/Logi/LogiPluginService/Plugins"
 AGENT_DECK_DIR="$HOME/.agent-deck"
 HOOKS_DEST="$AGENT_DECK_DIR/hooks"
 CONFIG_FILE="$AGENT_DECK_DIR/config.json"
+PACKAGE_OUT="$HOME/Downloads/AgentDeck.lplug4"
 
 echo "=== MX Agent Deck Installer (macOS) ==="
 
@@ -33,14 +34,6 @@ if ! command -v dotnet >/dev/null 2>&1; then
 fi
 DOTNET_VER="$(dotnet --version)"
 echo "[ok] Found dotnet SDK $DOTNET_VER"
-case "$DOTNET_VER" in
-  10.*) ;;
-  8.*)
-    echo "[note] Detected .NET 8 SDK. If build fails targeting net10.0, either install .NET 10 SDK"
-    echo "       or change <TargetFramework>net10.0</TargetFramework> to net8.0 in:"
-    echo "       $CSPROJ"
-    ;;
-esac
 
 # 3. Check jq (needed by hook scripts)
 if ! command -v jq >/dev/null 2>&1; then
@@ -58,7 +51,7 @@ echo "[ok] Installed hook scripts to $HOOKS_DEST"
 
 # 5. Create default ~/.agent-deck/config.json if missing (never overwrite existing)
 if [ ! -f "$CONFIG_FILE" ]; then
-  cat > "$CONFIG_FILE" <<'EOF'
+  cat > "$CONFIG_FILE" <<'JSON'
 {
   "port": 17325,
   "permissionTimeoutSeconds": 120,
@@ -79,35 +72,42 @@ if [ ! -f "$CONFIG_FILE" ]; then
   "focusShortcutName": "Toggle Focus",
   "pauseMediaOnFocus": true
 }
-EOF
+JSON
   echo "[ok] Created default config at $CONFIG_FILE"
 else
   echo "[ok] Keeping existing config at $CONFIG_FILE (new defaults apply automatically)"
 fi
 
-# 6. Build the C# plugin (PostBuild automatically copies package/ and links to LogiPluginService)
+# 6. Remove any stale .link file (Logi Plugin Service 6.4+ rejects unsigned .link folders)
+rm -f "$PLUGINS_DIR/AgentDeckPlugin.link"
+
+# 7. Build the C# plugin
 echo "Building AgentDeckPlugin..."
 dotnet build "$CSPROJ" -c Release
 
-# Ensure .link file points cleanly to the built Release folder
-mkdir -p "$PLUGINS_DIR"
-BUILT_DIR="$SCRIPT_DIR/bin/Release/"
-echo "$BUILT_DIR" > "$PLUGINS_DIR/AgentDeckPlugin.link"
-echo "[ok] Linked plugin at: $PLUGINS_DIR/AgentDeckPlugin.link -> $BUILT_DIR"
+# 8. Pack and verify .lplug4 using LogiPluginTool
+export PATH="$HOME/.dotnet/tools:$PATH"
+if ! command -v logiplugintool >/dev/null 2>&1; then
+  echo "Installing LogiPluginTool..."
+  dotnet tool install --global LogiPluginTool
+fi
 
-# 7. Reload plugin in Logi Plugin Service
-open "loupedeck:plugin/AgentDeck/reload" >/dev/null 2>&1 || true
+BUILT_DIR="$SCRIPT_DIR/bin/Release"
+find "$BUILT_DIR" -name .DS_Store -delete
+rm -f "$PACKAGE_OUT"
+mkdir -p "$(dirname "$PACKAGE_OUT")"
+
+echo "Packing $PACKAGE_OUT..."
+DOTNET_ROLL_FORWARD=Major logiplugintool pack "$BUILT_DIR/" "$PACKAGE_OUT"
+DOTNET_ROLL_FORWARD=Major logiplugintool verify "$PACKAGE_OUT"
+echo "[ok] Verified package at: $PACKAGE_OUT"
 
 echo ""
-echo "=== Done! Next steps ==="
-echo "1. If Agent Deck does not appear in Logi Options+ immediately, restart Logi Options+ / Logi Plugin Service."
-echo "2. Grant Accessibility permission to Logi Plugin Service in:"
-echo "   System Settings -> Privacy & Security -> Accessibility"
-echo "   (Needed for Verify / Stop / Dictate / New Session / Notion /meet keystrokes.)"
-echo "3. For Smart Meeting calendar countdowns, allow Calendar access for Logi Plugin Service (or set calendarIcsUrl in ~/.agent-deck/config.json)."
-echo "4. For Focus / DND, create a 1-action Apple Shortcut named 'Toggle Focus' (Set Focus -> Toggle Do Not Disturb)."
-echo "5. Merge the hook snippets into your agent configs (we did NOT touch your existing files):"
-echo "   - Claude Code:  merge $SCRIPT_DIR/hooks/claude-settings.snippet.json -> ~/.claude/settings.json"
-echo "   - Grok Build:   merge $SCRIPT_DIR/hooks/cursor-hooks.snippet.json    -> ~/.cursor/hooks.json"
-echo "6. Smoke test right away:"
-echo "   curl -s http://127.0.0.1:17325/api/status | jq ."
+echo "=== Opening $PACKAGE_OUT in Logi Options+ ==="
+echo "Make sure the Logi Options+ window is OPEN and signed in."
+echo "Options+ will NOT jump to the front — switch to its window yourself:"
+echo "  1. Check 'I understand the risk' -> click Install"
+echo "  2. After 'Done', click Approve / Load in the right-hand panel"
+echo "  3. Smoke test: curl -s http://127.0.0.1:17325/api/status | jq ."
+echo ""
+open "$PACKAGE_OUT"

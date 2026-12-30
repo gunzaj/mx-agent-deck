@@ -13,9 +13,13 @@ pluginFolderMac: bin
 pluginFolderWin: bin
 
 supportedDevices:
+  - MxCreativeKeypad
   - LoupedeckCtFamily
 
-minimumLoupedeckVersion: 6.0
+pluginCapabilities:
+  - HasNoApplication
+
+minimumLoupedeckVersion: 6.4
 
 license: MIT
 licenseUrl: https://opensource.org/licenses/MIT
