@@ -1,12 +1,12 @@
 # MX Agent Deck — Live Desk & Coding-Agent Tiles for Logitech MX Creative Console
 
-Twelve stateful LCD tiles for the **Logitech MX Creative Console** on macOS: live call lifecycle & mic status, Dayline break/focus status, Do Not Disturb toggle, plus full control and live visual feedback for **Claude Code** and **Grok Build**.
+Eleven stateful LCD tiles for the **Logitech MX Creative Console** on macOS: live call lifecycle & mic status, Dayline break/focus status, Do Not Disturb toggle, plus full control and live visual feedback for **Claude Code** and **Grok Build**.
 
 Built on the official C# **Logi Actions SDK** (.NET 10) with an embedded local HTTP listener (`127.0.0.1:17325`), fail-open shell hooks, and automatic sync with [dygma-agent-glow](https://github.com/gunzaj/dygma-agent-glow).
 
 ---
 
-## What It Does (All 12 LCD Tiles)
+## What It Does (All 11 LCD Tiles)
 
 Every tile shows up individually in **Logi Options+ → Plugins → Agent Deck** so you can place them on any page.
 
@@ -14,23 +14,22 @@ Every tile shows up individually in **Logi Options+ → Plugins → Agent Deck**
 
 | Tile | Live LCD Visual | On Press |
 | --- | --- | --- |
-| **Smart Meeting** | Idle: `NEXT 14:00` or `NO CALLS`. Starting soon (≤5m): pulsing amber `JOIN · 3m` + title. In call: emerald `MIC LIVE` or magenta `MUTED` with remaining time badge (turns amber/red at ≤2m left). | Before call: opens the Meet/Zoom/Teams link and starts Notion's `/meet` recorder. During call: **always toggles mic mute** (never auto-hangs up). |
+| **Smart Meeting** | Idle: `NEXT 14:00` or `NO CALLS`. From meeting start through 5m after start: pulsing amber `JOIN · NOW` (first minute) or `JOIN · +3m` + title. In call: emerald `MIC LIVE` or magenta `MUTED` with remaining time badge (turns amber/red at ≤2m left). | From the start time up to 5 minutes after start (inclusive): opens the Meet/Zoom/Teams link and starts Notion's `/meet` recorder. Outside this window, including any time before the meeting starts: only refreshes the calendar. During call: **always toggles mic mute** (never auto-hangs up). |
 | **Dayline** | Dim `IDLE` or `BREAK in 24m`; pulsing teal `BREAK DUE NOW`; green `ON BREAK`; indigo `FOCUS 18m`. Reads `Dayline/state.json` directly. | Brings **Dayline** to the foreground. |
 | **Focus / DND** | Dark `FOCUS OFF` vs. clearly lit violet `FOCUS ON` (`DND ACTIVE`) so you never forget DND is still on. | Runs your `Toggle Focus` Apple Shortcut and pauses active Spotify/Music playback when turning Focus on (without launching Music.app). |
 
-### Coding Agents (9 tiles)
+### Coding Agents (8 tiles)
 
 | Group | Tile | Live LCD Visual | On Press |
 | --- | --- | --- | --- |
-| **Status** | **Claude Status** | Green `IDLE`, Blue `WORKING`, Amber `APPROVE?` + tool name, Teal `DONE`, Red `ERROR` | Focuses your Claude Code window |
+| **Status** | **Claude Status** | Green `IDLE`, Blue `WORKING`, Amber `APPROVE?` + tool name, Teal `DONE`, Red `ERROR` | Focuses the Claude desktop app (`Claude`) by default |
 | **Status** | **Grok Build Status** | Green `IDLE`, Blue `WORKING`, Teal `DONE`, Red `ERROR` | Focuses Grok Build (falls back to Cursor) |
 | **Status** | **Agent Attention** | Dark `ALL CLEAR`, Amber `1 WAITING`, Teal `1 DONE`, Red `1 ERROR` | Cycles focus to the next agent needing you |
 | **Controls** | **Approve Prompt** | Dim when idle; bright Green `ALLOW` + tool name (`Bash`, `Edit`, etc.) when waiting | Approves the waiting Claude Code permission prompt physically |
 | **Controls** | **Stop / Deny** | Dim when idle; bright Red `DENY` (waiting) or `STOP` (working) | Denies a pending permission prompt, or sends `Esc` to interrupt |
 | **Controls** | **Run Verify** | Teal `VERIFY` (`/verify`) | Focuses the active agent and sends `/verify` + Return |
 | **Flow** | **Auto-Approve** | Dark `AUTO OFF` vs. Amber `AUTO ON` | Toggles hands-free auto-approval for Claude Code permission hooks |
-| **Flow** | **Dictate Prompt** | Blue `DICTATE` (`FLUID VOICE`) | Focuses the active agent and triggers your Fluid Voice hotkey |
-| **Flow** | **New Session** | Green `NEW` (`/clear` or `NEW CHAT`) | Starts a clean session in the active agent |
+| **Flow** | **New Session** | Green `NEW` (`/clear` or `NEW CHAT`) | Starts a clean session in the active agent (`/clear` + Return in Claude, `⌘L` in Grok Build) |
 
 ---
 
@@ -39,7 +38,7 @@ Every tile shows up individually in **Logi Options+ → Plugins → Agent Deck**
 Keep your everyday desk tiles on **Page 1** and your coding agents on **Page 2**:
 
 - **Page 1 (Global / Desk & Calls):** Put **Smart Meeting**, **Dayline**, **Focus / DND**, and **Agent Attention** alongside your favorite global shortcuts (End Call, window snaps, Slack/Notion). Even on Page 1, **Agent Attention** stays dark until Claude Code or Grok Build needs you.
-- **Page 2 (Coding Agents):** Drag the 9 coding-agent tiles (**Status**, **Controls**, **Flow**) onto the 3×3 grid.
+- **Page 2 (Coding Agents):** Drag the 8 coding-agent tiles (**Status**, **Controls**, **Flow**) onto the 3×3 grid.
 
 Use the physical `<` / `>` buttons on the Keypad to switch pages anytime.
 
@@ -77,7 +76,7 @@ cd ~/mx-agent-deck
 2. **Smart Meeting calendar access:**
    - Queries macOS Calendar via EventKit without opening Calendar.app. Allow **Calendars** permission if macOS prompts for Logi Plugin Service — or paste a private Google Calendar iCal link into `calendarIcsUrl` in `~/.agent-deck/config.json`.
 3. **Accessibility permission:**
-   - Allow **Logi Plugin Service** in **System Settings → Privacy & Security → Accessibility** so Notion `/meet`, Verify, Stop, Dictate, and New Session keystrokes work.
+   - Allow **Logi Plugin Service** in **System Settings → Privacy & Security → Accessibility** so Notion `/meet`, Verify, Stop, and New Session keystrokes work.
 4. **Automatic sync with `dygma-agent-glow`:**
    - If [dygma-agent-glow](https://github.com/gunzaj/dygma-agent-glow) is running on `http://127.0.0.1:17326`, **Smart Meeting** automatically reads its live `call_muted` state and posts mute toggles back to `/api/signal` so your keyboard underglow and MX Console stay in lockstep.
 
@@ -100,23 +99,30 @@ The installer does **not** overwrite your existing hook configs. Merge these two
 {
   "port": 17325,
   "permissionTimeoutSeconds": 120,
-  "claudeApp": "Terminal",
+  "claudeApp": "Claude",
   "grokBuildApp": "Grok Build",
   "grokBuildFallbackApp": "Cursor",
   "verifyCommand": "/verify",
   "claudeNewSessionCommand": "/clear",
   "grokBuildNewSessionKey": "l",
   "grokBuildNewSessionModifiers": ["command"],
-  "dictateShortcutKeyCode": 49,
-  "dictateShortcutModifiers": ["option"],
   "dygmaGlowUrl": "http://127.0.0.1:17326",
-  "meetingLeadMinutes": 5,
+  "meetingLeadMinutes": 0,
+  "meetingGraceMinutes": 5,
   "startNotionRecorder": true,
   "calendarIcsUrl": "",
   "daylineStatePath": "~/Library/Application Support/Dayline/state.json",
   "focusShortcutName": "Toggle Focus",
   "pauseMediaOnFocus": true
 }
+```
+
+`claudeApp` defaults to the Claude desktop app (`Claude`). Smart Meeting never joins or starts transcription before the scheduled start. It is available from the start time through `meetingGraceMinutes` (default `5`) after the start. `meetingLeadMinutes` remains in the config for compatibility and is always treated as `0`, including values saved by older versions.
+
+Existing configs keep their saved values during installation. To update an existing config, run:
+
+```bash
+jq '.claudeApp = "Claude" | .meetingLeadMinutes = 0 | .meetingGraceMinutes = 5 | del(.dictateShortcutKeyCode, .dictateShortcutModifiers)' ~/.agent-deck/config.json > ~/.agent-deck/config.json.tmp && mv ~/.agent-deck/config.json.tmp ~/.agent-deck/config.json
 ```
 
 After editing `config.json`, reload the plugin with:

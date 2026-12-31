@@ -7,7 +7,7 @@ namespace Loupedeck.AgentDeckPlugin.Actions
     public class ClaudeStatusCommand : AgentDeckCommandBase
     {
         public ClaudeStatusCommand()
-            : base("Claude Status", "Live Claude Code status. Tap to focus the Claude Code window.", "Status")
+            : base("Claude Status", "Live Claude Code status. Tap to focus the Claude desktop app.", "Status")
         {
         }
 

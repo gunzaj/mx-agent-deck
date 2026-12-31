@@ -45,9 +45,12 @@ namespace Loupedeck.AgentDeckPlugin.State
             if (config == null) return;
             lock (this._lock)
             {
+                var previous = this._config;
                 this._config = config;
-                if (this._agents.TryGetValue(AgentIds.Claude, out var claude) && String.IsNullOrWhiteSpace(claude.AppName))
-                    claude.AppName = config.ClaudeApp;
+                if (this._agents.TryGetValue(AgentIds.Claude, out var claude) &&
+                    (String.IsNullOrWhiteSpace(claude.AppName) ||
+                     String.Equals(claude.AppName, previous.ClaudeApp, StringComparison.OrdinalIgnoreCase)))
+                    claude.AppName = String.IsNullOrWhiteSpace(config.ClaudeApp) ? "Claude" : config.ClaudeApp;
                 if (this._agents.TryGetValue(AgentIds.GrokBuild, out var grok) && String.IsNullOrWhiteSpace(grok.AppName))
                     grok.AppName = config.GrokBuildApp;
             }
@@ -129,6 +132,8 @@ namespace Loupedeck.AgentDeckPlugin.State
                 if (payload.Tool != null)                          snap.Tool = payload.Tool;
                 if (payload.Summary != null)                       snap.Summary = payload.Summary;
                 if (!String.IsNullOrWhiteSpace(payload.AppName))   snap.AppName = payload.AppName;
+                else if (agentId == AgentIds.Claude)
+                    snap.AppName = String.IsNullOrWhiteSpace(this._config.ClaudeApp) ? "Claude" : this._config.ClaudeApp;
                 snap.UpdatedAt = DateTimeOffset.UtcNow;
 
                 this._lastActiveAgent = agentId;
@@ -162,6 +167,8 @@ namespace Loupedeck.AgentDeckPlugin.State
                     if (!String.IsNullOrWhiteSpace(pending.SessionId)) snap.SessionId = pending.SessionId;
                     if (!String.IsNullOrWhiteSpace(pending.Project))   snap.Project = pending.Project;
                     if (!String.IsNullOrWhiteSpace(payload?.AppName))  snap.AppName = payload.AppName;
+                    else if (agentId == AgentIds.Claude)
+                        snap.AppName = String.IsNullOrWhiteSpace(this._config.ClaudeApp) ? "Claude" : this._config.ClaudeApp;
                     snap.UpdatedAt = DateTimeOffset.UtcNow;
                 }
 

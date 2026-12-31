@@ -5,7 +5,7 @@ displayName: Agent Deck
 description: Live visual status and one-tap controls for Claude Code and Grok Build on Logitech MX Creative Console.
 
 pluginFileName: AgentDeckPlugin.dll
-version: 1.0.0
+version: 1.1.0
 author: Gunther Zajic
 copyright: Copyright © 2026 Gunther Zajic. All rights reserved.
 

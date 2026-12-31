@@ -55,17 +55,16 @@ if [ ! -f "$CONFIG_FILE" ]; then
 {
   "port": 17325,
   "permissionTimeoutSeconds": 120,
-  "claudeApp": "Terminal",
+  "claudeApp": "Claude",
   "grokBuildApp": "Grok Build",
   "grokBuildFallbackApp": "Cursor",
   "verifyCommand": "/verify",
   "claudeNewSessionCommand": "/clear",
   "grokBuildNewSessionKey": "l",
   "grokBuildNewSessionModifiers": ["command"],
-  "dictateShortcutKeyCode": 49,
-  "dictateShortcutModifiers": ["option"],
   "dygmaGlowUrl": "http://127.0.0.1:17326",
-  "meetingLeadMinutes": 5,
+  "meetingLeadMinutes": 0,
+  "meetingGraceMinutes": 5,
   "startNotionRecorder": true,
   "calendarIcsUrl": "",
   "daylineStatePath": "~/Library/Application Support/Dayline/state.json",
@@ -75,7 +74,11 @@ if [ ! -f "$CONFIG_FILE" ]; then
 JSON
   echo "[ok] Created default config at $CONFIG_FILE"
 else
-  echo "[ok] Keeping existing config at $CONFIG_FILE (new defaults apply automatically)"
+  echo "[ok] Keeping existing config at $CONFIG_FILE (missing settings use new defaults; saved values are preserved)"
+  echo "     To switch to the Claude desktop app and update meeting settings, run:"
+  cat <<'MIGRATE'
+jq '.claudeApp = "Claude" | .meetingLeadMinutes = 0 | .meetingGraceMinutes = 5 | del(.dictateShortcutKeyCode, .dictateShortcutModifiers)' ~/.agent-deck/config.json > ~/.agent-deck/config.json.tmp && mv ~/.agent-deck/config.json.tmp ~/.agent-deck/config.json
+MIGRATE
 fi
 
 # 6. Remove any stale .link file (Logi Plugin Service 6.4+ rejects unsigned .link folders)

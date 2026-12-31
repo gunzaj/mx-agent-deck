@@ -43,7 +43,7 @@ if [ -n "$CWD" ]; then
   PROJECT="$(basename "$CWD")"
 fi
 
-# Detect terminal/app hosting Claude Code so tapping the LCD key focuses the right window
+# Detect the terminal/app hosting Claude Code. If none is detected, Agent Deck uses claudeApp (Claude desktop by default).
 APP_NAME="${CLAUDE_APP_NAME:-}"
 if [ -z "$APP_NAME" ]; then
   case "${TERM_PROGRAM:-}" in

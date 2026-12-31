@@ -52,7 +52,9 @@ namespace Loupedeck.AgentDeckPlugin.Actions
             else
             {
                 var app = !String.IsNullOrWhiteSpace(snap.AppName) ? snap.AppName : this.Config.ClaudeApp;
-                MacAutomation.FocusApp(app, "Terminal");
+                if (String.IsNullOrWhiteSpace(app))
+                    app = "Claude";
+                MacAutomation.FocusApp(app, "Claude");
             }
             this.Store.MarkAgentFocused(agentId);
         }

@@ -7,7 +7,7 @@ namespace Loupedeck.AgentDeckPlugin.Actions
     public class SmartMeetingCommand : DeskCommandBase
     {
         public SmartMeetingCommand()
-            : base("Smart Meeting", "Join upcoming calls + Notion /meet, then live mic mute toggle during the call.", "Desk & Calls")
+            : base("Smart Meeting", "Join started calls + Notion /meet, then live mic mute toggle during the call.", "Desk & Calls")
         {
         }
 
@@ -27,7 +27,7 @@ namespace Loupedeck.AgentDeckPlugin.Actions
                 return;
             }
 
-            // Starting soon (or started within last 10m): join link + Notion /meet
+            // From the meeting start through the grace period (default 5m): join link + Notion /meet
             var soon = monitor.GetStartingSoonMeeting(snap, nowUtc);
             if (soon != null)
             {
@@ -35,14 +35,7 @@ namespace Loupedeck.AgentDeckPlugin.Actions
                 return;
             }
 
-            // Idle: if a meeting is within 15m and Notion recorder is enabled, start /meet; always refresh calendar
-            if (snap.NextMeeting != null &&
-                (snap.NextMeeting.StartUtc - nowUtc) <= TimeSpan.FromMinutes(15) &&
-                this.Config.StartNotionRecorder)
-            {
-                monitor.JoinMeetingAndRecord(snap.NextMeeting);
-            }
-
+            // Outside the join window: only refresh the calendar.
             monitor.TriggerCalendarRefresh();
         }
 
@@ -87,14 +80,14 @@ namespace Loupedeck.AgentDeckPlugin.Actions
                 }
             }
 
-            // 2. Starting Soon (within meetingLeadMinutes or started within last 10m)
+            // 2. Join window: from the meeting start through meetingGraceMinutes
             var soon = monitor.GetStartingSoonMeeting(snap, nowUtc);
             if (soon != null)
             {
-                var until = soon.StartUtc - nowUtc;
-                var header = until <= TimeSpan.Zero
+                var minutesSinceStart = (Int32)Math.Floor((nowUtc - soon.StartUtc).TotalMinutes);
+                var header = minutesSinceStart <= 0
                     ? "JOIN · NOW"
-                    : $"JOIN · {Math.Max(1, (Int32)Math.Ceiling(until.TotalMinutes))}m";
+                    : $"JOIN · +{minutesSinceStart}m";
 
                 var bg = snap.PulsePhase ? KeyTileRenderer.BgWaitingPulse : KeyTileRenderer.BgWaiting;
                 var sub = !String.IsNullOrWhiteSpace(soon.MeetingUrl)

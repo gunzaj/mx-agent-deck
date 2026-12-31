@@ -113,6 +113,7 @@ function run(argv) {
         private Task _pulseLoopTask;
 
         private DeskStatusSnapshot _snapshot = new DeskStatusSnapshot();
+        private volatile CalendarMeetingEvent[] _calendarEvents;
         private Int32 _lastNonZeroMicVolume = 80;
         private Boolean _trackedFocusOn = false;
         private Boolean _disposed = false;
@@ -240,6 +241,10 @@ function run(argv) {
             {
                 try
                 {
+                    // Never open the meeting or start transcription outside the allowed window.
+                    if (!this.IsMeetingJoinable(ev, DateTimeOffset.UtcNow))
+                        return;
+
                     if (ev != null && !String.IsNullOrWhiteSpace(ev.MeetingUrl))
                     {
                         MacAutomation.OpenUrl(ev.MeetingUrl);
@@ -313,25 +318,35 @@ function run(argv) {
             });
         }
 
+        private Boolean IsMeetingJoinable(CalendarMeetingEvent ev, DateTimeOffset nowUtc)
+        {
+            if (ev == null)
+                return false;
+
+            var graceMinutes = this._config.MeetingGraceMinutes;
+            if (graceMinutes < 0 || graceMinutes > 60)
+                graceMinutes = 5;
+
+            // Inclusive window: [start, start + meetingGraceMinutes]. Never before start.
+            var sinceStart = nowUtc - ev.StartUtc;
+            if (sinceStart < TimeSpan.Zero || sinceStart > TimeSpan.FromMinutes(graceMinutes))
+                return false;
+
+            return ev.EndUtc <= ev.StartUtc || nowUtc < ev.EndUtc;
+        }
+
         public CalendarMeetingEvent GetStartingSoonMeeting(DeskStatusSnapshot snap, DateTimeOffset nowUtc)
         {
-            var lead = TimeSpan.FromMinutes(Math.Clamp(this._config.MeetingLeadMinutes, 1, 30));
-
-            if (snap.CurrentMeeting != null)
+            // Use the full calendar so overlapping meetings do not hide a newly started one.
+            var events = this._calendarEvents ?? new[] { snap.CurrentMeeting, snap.NextMeeting };
+            CalendarMeetingEvent selected = null;
+            foreach (var ev in events)
             {
-                var sinceStart = nowUtc - snap.CurrentMeeting.StartUtc;
-                if (sinceStart >= TimeSpan.Zero && sinceStart <= TimeSpan.FromMinutes(10))
-                    return snap.CurrentMeeting;
+                if (this.IsMeetingJoinable(ev, nowUtc) &&
+                    (selected == null || ev.StartUtc > selected.StartUtc))
+                    selected = ev;
             }
-
-            if (snap.NextMeeting != null)
-            {
-                var untilStart = snap.NextMeeting.StartUtc - nowUtc;
-                if (untilStart >= TimeSpan.Zero && untilStart <= lead)
-                    return snap.NextMeeting;
-            }
-
-            return null;
+            return selected;
         }
 
         private async Task RunFastLoopAsync(CancellationToken ct)
@@ -392,6 +407,7 @@ function run(argv) {
 
         private async Task RunPulseLoopAsync(CancellationToken ct)
         {
+            CalendarMeetingEvent previousJoinable = null;
             while (!ct.IsCancellationRequested)
             {
                 try
@@ -405,9 +421,15 @@ function run(argv) {
 
                 var snap = this.Snapshot;
                 var nowUtc = DateTimeOffset.UtcNow;
+                var joinable = this.GetStartingSoonMeeting(snap, nowUtc);
                 var needsPulse =
-                    (!snap.InCall && this.GetStartingSoonMeeting(snap, nowUtc) != null) ||
+                    (!snap.InCall && joinable != null) ||
                     snap.DaylineState == DaylineTileState.BreakDue;
+
+                var joinWindowEnded = previousJoinable != null && joinable == null;
+                previousJoinable = joinable;
+                if (joinWindowEnded && !needsPulse)
+                    this.StateChanged?.Invoke();
 
                 if (needsPulse)
                 {
@@ -783,6 +805,7 @@ function run(argv) {
                 }
             }
 
+            this._calendarEvents = events.ToArray();
             this.UpdateSnapshot(s => new DeskStatusSnapshot
             {
                 InCall = s.InCall,

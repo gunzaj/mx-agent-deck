@@ -14,7 +14,7 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
         public Int32 PermissionTimeoutSeconds { get; set; } = 120;
 
         [JsonPropertyName("claudeApp")]
-        public String ClaudeApp { get; set; } = "Terminal";
+        public String ClaudeApp { get; set; } = "Claude";
 
         [JsonPropertyName("grokBuildApp")]
         public String GrokBuildApp { get; set; } = "Grok Build";
@@ -34,20 +34,16 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
         [JsonPropertyName("grokBuildNewSessionModifiers")]
         public String[] GrokBuildNewSessionModifiers { get; set; } = new[] { "command" };
 
-        // Fluid Voice hotkey (macOS key code + modifiers).
-        // Default: Option+Space (key code 49). Adjust to match your Fluid Voice shortcut.
-        [JsonPropertyName("dictateShortcutKeyCode")]
-        public Int32 DictateShortcutKeyCode { get; set; } = 49;
-
-        [JsonPropertyName("dictateShortcutModifiers")]
-        public String[] DictateShortcutModifiers { get; set; } = new[] { "option" };
-
         // Desk & Calls tiles (Smart Meeting, Dayline, Focus/DND)
         [JsonPropertyName("dygmaGlowUrl")]
         public String DygmaGlowUrl { get; set; } = "http://127.0.0.1:17326";
 
+        // Retained for compatibility with older configs. Joining never starts before the meeting.
         [JsonPropertyName("meetingLeadMinutes")]
-        public Int32 MeetingLeadMinutes { get; set; } = 5;
+        public Int32 MeetingLeadMinutes { get; set; } = 0;
+
+        [JsonPropertyName("meetingGraceMinutes")]
+        public Int32 MeetingGraceMinutes { get; set; } = 5;
 
         [JsonPropertyName("startNotionRecorder")]
         public Boolean StartNotionRecorder { get; set; } = true;
@@ -83,8 +79,12 @@ namespace Loupedeck.AgentDeckPlugin.Helpers
                             loaded.Port = 17325;
                         if (loaded.PermissionTimeoutSeconds < 5)
                             loaded.PermissionTimeoutSeconds = 120;
-                        if (loaded.MeetingLeadMinutes < 1 || loaded.MeetingLeadMinutes > 30)
-                            loaded.MeetingLeadMinutes = 5;
+                        // Ignore early-start values left over from older configs.
+                        loaded.MeetingLeadMinutes = 0;
+                        if (loaded.MeetingGraceMinutes < 0 || loaded.MeetingGraceMinutes > 60)
+                            loaded.MeetingGraceMinutes = 5;
+                        if (String.IsNullOrWhiteSpace(loaded.ClaudeApp))
+                            loaded.ClaudeApp = "Claude";
                         if (String.IsNullOrWhiteSpace(loaded.DygmaGlowUrl))
                             loaded.DygmaGlowUrl = "http://127.0.0.1:17326";
                         if (String.IsNullOrWhiteSpace(loaded.DaylineStatePath))
